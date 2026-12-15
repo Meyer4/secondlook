@@ -40,3 +40,7 @@
 .academy-disclaimer i{color:var(--mint);width:16px;height:16px}
 @media(max-width:900px){.academy-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:650px){.academy-grid{grid-template-columns:1fr}.academy-intro-card{align-items:flex-start;flex-direction:column;gap:8px;padding:19px}.academy-card{padding:19px}}
+
+.password-mode-label{display:block;margin:0 0 7px;font-size:11px;font-weight:750;color:var(--ink)}
+.password-mode{display:block;width:100%;max-width:360px;margin:0 0 18px;padding:11px 13px;border:1px solid var(--border);border-radius:9px;background:var(--forest);color:var(--ink);font:inherit;font-size:12px}
+#passphrase-controls .field-note{margin:0 0 18px}
