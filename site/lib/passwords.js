@@ -35,3 +35,17 @@ export function generatePassword({ length = 20, groups = ['lower', 'upper', 'num
   }
   throw new Error('Could not meet the selected character rules. Please try again.');
 }
+
+
+// A local 128-word list keeps passphrase generation offline. Eight uniformly
+// selected words provide 56 bits of choice before considering separators.
+export const PASSPHRASE_WORDS = Object.freeze(["amber","anchor","apple","apron","artist","autumn","badge","bamboo","basket","beacon","berry","bicycle","biscuit","blossom","blue","book","breeze","brick","bridge","brook","button","cabin","cactus","camera","candle","canyon","carpet","castle","cedar","cello","cherry","circle","cloud","coffee","comet","coral","cotton","cricket","crown","crystal","cupcake","daisy","dancer","dawn","desert","dinner","dolphin","dragon","dream","drift","eagle","earth","echo","ember","engine","evening","fabric","falcon","family","feather","field","firefish","flame","flower","forest","fossil","fountain","frame","garden","garlic","gentle","glacier","glass","globe","golden","grape","guitar","harbor","harvest","hazel","helmet","honey","horizon","island","ivory","jacket","jasmine","journey","jungle","kettle","kitten","ladder","lantern","lemon","library","lightning","linen","lizard","maple","marble","meadow","melody","memory","mirror","mitten","moon","morning","mountain","museum","music","napkin","nature","nectar","noodle","notebook","ocean","olive","orange","orchid","origin","owl","oxygen","palace","paper","pebble","pepper","picnic","pillow"]);
+export function generatePassphrase({ words = 8, separator = '-' } = {}, cryptoSource = globalThis.crypto) {
+  if (!Number.isSafeInteger(words) || words < 6 || words > 12) throw new Error('Choose between 6 and 12 words.');
+  if (!['-', ' '].includes(separator)) throw new Error('Choose a supported word separator.');
+  const selected = [];
+  for (let index = 0; index < words; index++) {
+    selected.push(PASSPHRASE_WORDS[secureRandomIndex(PASSPHRASE_WORDS.length, cryptoSource)]);
+  }
+  return selected.join(separator);
+}
