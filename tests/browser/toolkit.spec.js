@@ -201,6 +201,11 @@ test('after installation, reload and core tools work offline', async ({ page, co
   await expect(page.locator('.verdict-label')).toHaveText('Strong warning signs');
   await page.locator('[data-nav="passwords"]').click();
   await expect(page.locator('#generated-password')).toHaveValue(/.{20}/);
+  await page.locator('#password-mode').selectOption('passphrase');
+  await expect(page.locator('#generated-password')).toHaveValue(/^[a-z]+(-[a-z]+){7}$/);
+  await page.locator('[data-nav="academy"]').click();
+  await page.locator('[data-quiz="links"] [data-correct="true"]').click();
+  await expect(page.locator('#academy-progress')).toHaveText('1 of 4 complete');
   await context.setOffline(false);
 });
 
@@ -278,6 +283,9 @@ test('portable preview works in an offline sandbox without same-origin access', 
   await expect(frame.locator('#generated-password')).toHaveValue(/.{20}/);
   await frame.locator('[data-nav="playbook"]').click();
   await frame.locator('[data-habit="mfa"]').check();
+  await frame.locator('[data-nav="academy"]').click();
+  await frame.locator('[data-quiz="accounts"] [data-correct="true"]').click();
+  await expect(frame.locator('#academy-progress')).toHaveText('1 of 4 complete');
   await expect(frame.locator('#habits-count')).toHaveText('1 of 4');
   expect(errors).toEqual([]);
   expect(requests.filter(url => !url.startsWith('data:'))).toEqual([]);
