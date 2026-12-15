@@ -1,7 +1,7 @@
 import { bootVisuals } from './visuals.js';
 import { INCIDENTS } from './lib/playbook.js';
 import { scanMessage, inspectLink, suggestedActions } from './lib/scanner.js';
-import { generatePassword } from './lib/passwords.js';
+import { generatePassword, generatePassphrase } from './lib/passwords.js';
 
 const ICONS = {
   'scan': '<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/><path d="M5 12s2.7-4 7-4 7 4 7 4-2.7 4-7 4-7-4-7-4Z"/><circle cx="12" cy="12" r="1.5"/>',
@@ -270,13 +270,26 @@ async function copyText(text, successMessage) {
 }
 
 function updatePassword() {
-  const groups = $$('input[name="character-group"]:checked').map(input => input.value);
-  const length = Number($('#password-length').value);
-  $('#password-length-output').textContent = String(length);
-  $('#password-length-tag').textContent = length + ' characters';
+  const mode = $('#password-mode').value;
+  $('#password-controls').hidden = mode !== 'password';
+  $('#passphrase-controls').hidden = mode !== 'passphrase';
+  $('#generated-password').setAttribute('aria-label', mode === 'passphrase' ? 'Generated passphrase' : 'Generated password');
+  $('#copy-password').querySelector('span').textContent = mode === 'passphrase' ? 'Copy passphrase' : 'Copy password';
   try {
-    const password = generatePassword({ length, groups, readable: $('#readable-password').checked });
-    $('#generated-password').value = password;
+    let generated;
+    if (mode === 'passphrase') {
+      const words = Number($('#passphrase-words').value);
+      generated = generatePassphrase({ words, separator: $('#passphrase-separator').value });
+      $('#password-length-tag').textContent = words + ' words';
+      $('#password-length-output').textContent = String(words);
+    } else {
+      const groups = $$('input[name="character-group"]:checked').map(input => input.value);
+      const length = Number($('#password-length').value);
+      $('#password-length-output').textContent = String(length);
+      $('#password-length-tag').textContent = length + ' characters';
+      generated = generatePassword({ length, groups, readable: $('#readable-password').checked });
+    }
+    $('#generated-password').value = generated;
     $('#password-error').textContent = '';
     $('#password-error').hidden = true;
     $('#copy-password').disabled = false;
@@ -288,6 +301,9 @@ function updatePassword() {
   }
 }
 $('#generate-password').addEventListener('click', () => { updatePassword(); if ($('#generated-password').value) showToast('A fresh password, generated on your device.'); });
+$('#password-mode').addEventListener('change', updatePassword);
+$('#passphrase-words').addEventListener('change', updatePassword);
+$('#passphrase-separator').addEventListener('change', updatePassword);
 $('#password-length').addEventListener('input', updatePassword);
 $$('input[name="character-group"]').forEach(input => input.addEventListener('change', updatePassword));
 $('#readable-password').addEventListener('change', updatePassword);
