@@ -309,7 +309,7 @@ $$('input[name="character-group"]').forEach(input => input.addEventListener('cha
 $('#readable-password').addEventListener('change', updatePassword);
 $('#copy-password').addEventListener('click', () => {
   const value = $('#generated-password').value;
-  if (value) copyText(value, 'Password copied. Save it in a password manager; be mindful of clipboard history.');
+  if (value) copyText(value, $('#password-mode').value === 'passphrase' ? 'Passphrase copied. Save it in a password manager; be mindful of clipboard history.' : 'Password copied. Save it in a password manager; be mindful of clipboard history.');
 });
 $('#generated-password').addEventListener('click', event => event.target.select());
 
