@@ -17,3 +17,26 @@
 @media(max-width:365px){.sidebar-caption{display:none}.nav-item{font-size:9px;gap:5px}.page-content{padding:0 14px}.topbar{padding:0 16px}h1{font-size:35px}.intro-art{width:103px;right:-3px;top:53px;opacity:.4}.eyebrow{font-size:7px;letter-spacing:.95px}.hero-trust{font-size:7px;gap:9px}.checker-card{padding:21px 16px 0}.checker-footer{margin:0 -16px;font-size:8px}.card-heading h2{font-size:15px}.subtle-label{display:none}.input-label-row label{font-size:11px}.example-button{font-size:9px;padding:6px 8px}.result-card-header h2{font-size:8px}.ready-label{font-size:7px}.character-options span{font-size:10px}.character-options small{float:none;display:block;margin-top:3px}.password-actions{flex-direction:column}.section-title-row h2{font-size:15px}.page-footer>div:last-child{padding-left:0}.compact-intro h1{font-size:31px}.incident-card{padding:18px 13px}.incident-card h3{font-size:11px}.incident-card p{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:365px){.nav-item{flex-direction:column;gap:5px;padding:9px 4px;min-width:0;flex-basis:0}.nav-item span{white-space:nowrap}.main-nav{gap:6px}}
+
+/* Safety Academy: compact, accessible learning cards. */
+.academy-intro-card{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:23px 26px;margin:0 0 22px;border:1px solid var(--border);border-radius:15px;background:var(--card)}
+.academy-intro-card p{max-width:680px;color:var(--muted);font-size:11px;margin-top:7px;line-height:1.8}
+.academy-intro-card>strong{flex-shrink:0;color:var(--lime);font-size:13px}
+.academy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.academy-card{min-width:0;padding:23px;border:1px solid var(--border);border-radius:15px;background:var(--card)}
+.academy-number{display:inline-block;margin-bottom:11px;color:var(--mint);font-size:9px;font-weight:800;letter-spacing:1.2px}
+.academy-card>h2{font-size:17px;margin-bottom:10px}
+.academy-card>p{font-size:11px;line-height:1.9;color:var(--muted)}
+.academy-tip{margin:16px 0;padding:13px 15px;border-left:3px solid var(--mint);border-radius:0 9px 9px 0;background:var(--forest);font-size:10px;line-height:1.85;color:var(--muted)}
+.academy-tip strong{color:var(--lime)}
+.academy-quiz{border-top:1px solid var(--border);padding-top:16px;margin-top:17px}
+.academy-quiz h3{font-size:12px;line-height:1.65;margin-bottom:11px}
+.academy-answer{display:block;width:100%;text-align:left;padding:10px 12px;margin:7px 0;border:1px solid var(--border);border-radius:8px;background:var(--forest);font-size:10px;line-height:1.7;color:var(--ink)}
+.academy-answer:hover,.academy-answer.selected{border-color:var(--mint);background:var(--card-raised)}
+.academy-feedback{min-height:20px;margin-top:9px;font-size:10px;font-weight:700}
+.academy-feedback.is-correct{color:var(--lime)}
+.academy-feedback.is-incorrect{color:var(--peach)}
+.academy-disclaimer{display:flex;align-items:flex-start;gap:9px;margin:20px 0;color:var(--muted);font-size:10px;line-height:1.8}
+.academy-disclaimer i{color:var(--mint);width:16px;height:16px}
+@media(max-width:900px){.academy-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.academy-grid{grid-template-columns:1fr}.academy-intro-card{align-items:flex-start;flex-direction:column;gap:8px;padding:19px}.academy-card{padding:19px}}
