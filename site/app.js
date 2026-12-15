@@ -1,7 +1,7 @@
 import { bootVisuals } from './visuals.js';
 import { INCIDENTS } from './lib/playbook.js';
 import { scanMessage, inspectLink, suggestedActions } from './lib/scanner.js';
-import { generatePassword } from './lib/passwords.js';
+import { generatePassword, generatePassphrase } from './lib/passwords.js';
 
 const ICONS = {
   'scan': '<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/><path d="M5 12s2.7-4 7-4 7 4 7 4-2.7 4-7 4-7-4-7-4Z"/><circle cx="12" cy="12" r="1.5"/>',
@@ -270,13 +270,26 @@ async function copyText(text, successMessage) {
 }
 
 function updatePassword() {
-  const groups = $$('input[name="character-group"]:checked').map(input => input.value);
-  const length = Number($('#password-length').value);
-  $('#password-length-output').textContent = String(length);
-  $('#password-length-tag').textContent = length + ' characters';
+  const mode = $('#password-mode').value;
+  $('#password-controls').hidden = mode !== 'password';
+  $('#passphrase-controls').hidden = mode !== 'passphrase';
+  $('#generated-password').setAttribute('aria-label', mode === 'passphrase' ? 'Generated passphrase' : 'Generated password');
+  $('#copy-password').querySelector('span').textContent = mode === 'passphrase' ? 'Copy passphrase' : 'Copy password';
   try {
-    const password = generatePassword({ length, groups, readable: $('#readable-password').checked });
-    $('#generated-password').value = password;
+    let generated;
+    if (mode === 'passphrase') {
+      const words = Number($('#passphrase-words').value);
+      generated = generatePassphrase({ words, separator: $('#passphrase-separator').value });
+      $('#password-length-tag').textContent = words + ' words';
+      $('#password-length-output').textContent = String(words);
+    } else {
+      const groups = $$('input[name="character-group"]:checked').map(input => input.value);
+      const length = Number($('#password-length').value);
+      $('#password-length-output').textContent = String(length);
+      $('#password-length-tag').textContent = length + ' characters';
+      generated = generatePassword({ length, groups, readable: $('#readable-password').checked });
+    }
+    $('#generated-password').value = generated;
     $('#password-error').textContent = '';
     $('#password-error').hidden = true;
     $('#copy-password').disabled = false;
@@ -288,12 +301,15 @@ function updatePassword() {
   }
 }
 $('#generate-password').addEventListener('click', () => { updatePassword(); if ($('#generated-password').value) showToast('A fresh password, generated on your device.'); });
+$('#password-mode').addEventListener('change', updatePassword);
+$('#passphrase-words').addEventListener('change', updatePassword);
+$('#passphrase-separator').addEventListener('change', updatePassword);
 $('#password-length').addEventListener('input', updatePassword);
 $$('input[name="character-group"]').forEach(input => input.addEventListener('change', updatePassword));
 $('#readable-password').addEventListener('change', updatePassword);
 $('#copy-password').addEventListener('click', () => {
   const value = $('#generated-password').value;
-  if (value) copyText(value, 'Password copied. Save it in a password manager; be mindful of clipboard history.');
+  if (value) copyText(value, $('#password-mode').value === 'passphrase' ? 'Passphrase copied. Save it in a password manager; be mindful of clipboard history.' : 'Password copied. Save it in a password manager; be mindful of clipboard history.');
 });
 $('#generated-password').addEventListener('click', event => event.target.select());
 
@@ -324,7 +340,7 @@ document.addEventListener('click', event => {
   const internalLink = target.closest('a[href^="#"]');
   if (internalLink) {
     const destination = internalLink.getAttribute('href');
-    if (['#check', '#passwords', '#playbook', '#main-content'].includes(destination)) {
+    if (['#check', '#passwords', '#playbook', '#academy', '#main-content'].includes(destination)) {
       event.preventDefault();
       // A srcdoc preview has an opaque origin and may resolve fragment links
       // against its parent's URL. Keep portable previews entirely in-page.
@@ -372,7 +388,28 @@ $('#reset-habits').addEventListener('click', () => {
 });
 loadHabits();
 
-const VIEW_NAMES = { check: 'Safety check', passwords: 'Password maker', playbook: 'Safety playbook' };
+
+const academyCompleted = new Set();
+$('.academy-quiz').forEach(quiz => {
+  quiz.querySelectorAll('.academy-answer').forEach(button => button.addEventListener('click', () => {
+    const correct = button.dataset.correct === 'true';
+    quiz.querySelectorAll('.academy-answer').forEach(answer => {
+      answer.classList.toggle('selected', answer === button);
+      answer.setAttribute('aria-pressed', String(answer === button));
+    });
+    const feedback = quiz.querySelector('.academy-feedback');
+    feedback.textContent = correct
+      ? 'Correct. That is the safer next step.'
+      : 'Not quite. Pause and use a trusted, official channel instead.';
+    feedback.classList.toggle('is-correct', correct);
+    feedback.classList.toggle('is-incorrect', !correct);
+    if (correct) academyCompleted.add(quiz.dataset.quiz);
+    else academyCompleted.delete(quiz.dataset.quiz);
+    $('#academy-progress').textContent = academyCompleted.size + ' of 4 complete';
+  }));
+});
+
+const VIEW_NAMES = { check: 'Safety check', passwords: 'Password maker', playbook: 'Safety playbook', academy: 'Safety academy' };
 function route(initial = false, requestedView) {
   let view = requestedView ?? location.hash.replace('#', '');
   if (view === 'main-content') { $('#main-content').focus(); return; }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
-import { generatePassword, secureRandomIndex, PASSWORD_GROUPS } from '../site/lib/passwords.js';
+import { generatePassword, generatePassphrase, secureRandomIndex, PASSWORD_GROUPS } from '../site/lib/passwords.js';
 
 test('default password is 20 characters and includes all selected groups', () => {
   const password = generatePassword({}, webcrypto);
@@ -51,4 +51,19 @@ test('a broken random source cannot hang indefinitely', () => {
 });
 test('duplicate character groups are safely deduplicated', () => {
   assert.match(generatePassword({ groups: ['numbers', 'numbers'] }, webcrypto), /^\d{20}$/);
+});
+
+
+test('passphrases use the requested number of locally selected words', () => {
+  const phrase = generatePassphrase({ words: 8 }, webcrypto);
+  assert.equal(phrase.split('-').length, 8);
+  assert.ok(phrase.split('-').every(word => /^[a-z]+$/.test(word)));
+  assert.equal(generatePassphrase({ words: 6, separator: ' ' }, webcrypto).split(' ').length, 6);
+});
+test('passphrase generation validates length and separator', () => {
+  for (const words of [5, 13, 6.5, NaN, '8']) assert.throws(() => generatePassphrase({ words }, webcrypto), /6 and 12/);
+  assert.throws(() => generatePassphrase({ separator: '_' }, webcrypto), /separator/);
+});
+test('passphrase generation fails closed without secure randomness', () => {
+  assert.throws(() => generatePassphrase({}, {}), /Secure randomness/);
 });

@@ -1,6 +1,6 @@
 /* The worker caches app assets only. The app never fetches submitted links. */
 const CACHE_PREFIX = 'secondlook:' + self.registration.scope + ':';
-const CACHE_NAME = CACHE_PREFIX + 'v4';
+const CACHE_NAME = CACHE_PREFIX + 'v5';
 const ASSETS = [
   './', './index.html', './styles.css', './prism.css', './visuals.js', './app.js', './lib/scanner.js', './lib/passwords.js', './lib/playbook.js',
   './companions.html', './companions.css', './companion-prism.css', './companion-visuals.js', './manifest.webmanifest', './assets/favicon.svg', './assets/icon-192.png',

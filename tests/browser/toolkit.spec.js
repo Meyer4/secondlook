@@ -118,6 +118,23 @@ test('password generation follows controls and handles zero selected groups', as
   await expect(page.locator('#generated-password')).toHaveValue(/^[2-9]{32}$/);
 });
 
+test('password maker switches to secure passphrases and honours word count', async ({ page }) => {
+  await page.goto('/#passwords');
+  await page.locator('#password-mode').selectOption('passphrase');
+  await expect(page.locator('#passphrase-controls')).toBeVisible();
+  await expect(page.locator('#password-controls')).toBeHidden();
+  await expect(page.locator('#generated-password')).toHaveValue(/^[a-z]+(-[a-z]+){7}$/);
+  await expect(page.locator('#password-length-tag')).toHaveText('8 words');
+  await page.locator('#passphrase-words').selectOption('10');
+  await expect(page.locator('#generated-password')).toHaveValue(/^[a-z]+(-[a-z]+){9}$/);
+  await page.locator('#passphrase-separator').selectOption(' ');
+  await expect(page.locator('#generated-password')).toHaveValue(/^[a-z]+( [a-z]+){9}$/);
+  await expect(page.locator('#copy-password')).toContainText('Copy passphrase');
+  await page.locator('#password-mode').selectOption('password');
+  await expect(page.locator('#password-controls')).toBeVisible();
+  await expect(page.locator('#generated-password')).toHaveValue(/.{20}/);
+});
+
 test('clipboard failure has a usable manual-copy fallback', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { get: () => undefined }));
   await page.goto('/#passwords');
@@ -141,6 +158,23 @@ test('help provides incident-specific steps and closes with Escape', async ({ pa
   await page.keyboard.press('Escape');
   await expect(page.locator('#help-dialog')).not.toBeVisible();
   await expect(page.locator('.help-button')).toBeFocused();
+});
+
+
+test('Safety Academy quizzes explain safer choices and track session progress', async ({ page }) => {
+  await page.goto('/#academy');
+  await expect(page.locator('#academy-title')).toBeVisible();
+  await expect(page.locator('#academy-progress')).toHaveText('0 of 4 complete');
+  const firstQuiz = page.locator('[data-quiz="pause"]');
+  await firstQuiz.locator('.academy-answer').first().click();
+  await expect(firstQuiz.locator('.academy-feedback')).toContainText('Not quite');
+  await expect(page.locator('#academy-progress')).toHaveText('0 of 4 complete');
+  await firstQuiz.locator('[data-correct="true"]').click();
+  await expect(firstQuiz.locator('.academy-feedback')).toContainText('Correct');
+  await expect(page.locator('#academy-progress')).toHaveText('1 of 4 complete');
+  await page.reload();
+  await expect(page.locator('#academy-progress')).toHaveText('0 of 4 complete');
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
 });
 
 test('only checklist progress persists, and reset removes it', async ({ page }) => {
@@ -167,6 +201,11 @@ test('after installation, reload and core tools work offline', async ({ page, co
   await expect(page.locator('.verdict-label')).toHaveText('Strong warning signs');
   await page.locator('[data-nav="passwords"]').click();
   await expect(page.locator('#generated-password')).toHaveValue(/.{20}/);
+  await page.locator('#password-mode').selectOption('passphrase');
+  await expect(page.locator('#generated-password')).toHaveValue(/^[a-z]+(-[a-z]+){7}$/);
+  await page.locator('[data-nav="academy"]').click();
+  await page.locator('[data-quiz="links"] [data-correct="true"]').click();
+  await expect(page.locator('#academy-progress')).toHaveText('1 of 4 complete');
   await context.setOffline(false);
 });
 
@@ -174,7 +213,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
   test(`all views fit a ${width}px-wide viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await openApp(page);
-    for (const view of ['check', 'passwords', 'playbook']) {
+    for (const view of ['check', 'passwords', 'playbook', 'academy']) {
       await page.locator(`[data-nav="${view}"]`).click();
       const dimensions = await page.evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth }));
       expect(dimensions.content, view).toBeLessThanOrEqual(dimensions.viewport);
@@ -187,11 +226,11 @@ for (const width of [320, 390, 768, 1024, 1440]) {
   });
 }
 
-for (const view of ['check', 'result', 'passwords', 'playbook', 'help', 'about']) {
+for (const view of ['check', 'result', 'passwords', 'playbook', 'academy', 'help', 'about']) {
   test(`automated accessibility checks pass in ${view}`, async ({ page }) => {
     await openApp(page);
     if (view === 'result') await page.getByRole('button', { name: 'Delivery text', exact: false }).click();
-    if (view === 'passwords' || view === 'playbook') await page.locator(`[data-nav="${view}"]`).click();
+    if (view === 'passwords' || view === 'playbook' || view === 'academy') await page.locator(`[data-nav="${view}"]`).click();
     if (view === 'help') await page.locator('.help-button').click();
     if (view === 'about') await page.locator('.about-nav').click();
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
@@ -244,6 +283,9 @@ test('portable preview works in an offline sandbox without same-origin access', 
   await expect(frame.locator('#generated-password')).toHaveValue(/.{20}/);
   await frame.locator('[data-nav="playbook"]').click();
   await frame.locator('[data-habit="mfa"]').check();
+  await frame.locator('[data-nav="academy"]').click();
+  await frame.locator('[data-quiz="accounts"] [data-correct="true"]').click();
+  await expect(frame.locator('#academy-progress')).toHaveText('1 of 4 complete');
   await expect(frame.locator('#habits-count')).toHaveText('1 of 4');
   expect(errors).toEqual([]);
   expect(requests.filter(url => !url.startsWith('data:'))).toEqual([]);
