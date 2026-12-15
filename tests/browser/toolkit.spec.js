@@ -118,6 +118,23 @@ test('password generation follows controls and handles zero selected groups', as
   await expect(page.locator('#generated-password')).toHaveValue(/^[2-9]{32}$/);
 });
 
+test('password maker switches to secure passphrases and honours word count', async ({ page }) => {
+  await page.goto('/#passwords');
+  await page.locator('#password-mode').selectOption('passphrase');
+  await expect(page.locator('#passphrase-controls')).toBeVisible();
+  await expect(page.locator('#password-controls')).toBeHidden();
+  await expect(page.locator('#generated-password')).toHaveValue(/^[a-z]+(-[a-z]+){7}$/);
+  await expect(page.locator('#password-length-tag')).toHaveText('8 words');
+  await page.locator('#passphrase-words').selectOption('10');
+  await expect(page.locator('#generated-password')).toHaveValue(/^[a-z]+(-[a-z]+){9}$/);
+  await page.locator('#passphrase-separator').selectOption(' ');
+  await expect(page.locator('#generated-password')).toHaveValue(/^[a-z]+( [a-z]+){9}$/);
+  await expect(page.locator('#copy-password')).toContainText('Copy passphrase');
+  await page.locator('#password-mode').selectOption('password');
+  await expect(page.locator('#password-controls')).toBeVisible();
+  await expect(page.locator('#generated-password')).toHaveValue(/.{20}/);
+});
+
 test('clipboard failure has a usable manual-copy fallback', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { get: () => undefined }));
   await page.goto('/#passwords');
