@@ -324,7 +324,7 @@ document.addEventListener('click', event => {
   const internalLink = target.closest('a[href^="#"]');
   if (internalLink) {
     const destination = internalLink.getAttribute('href');
-    if (['#check', '#passwords', '#playbook', '#main-content'].includes(destination)) {
+    if (['#check', '#passwords', '#playbook', '#academy', '#main-content'].includes(destination)) {
       event.preventDefault();
       // A srcdoc preview has an opaque origin and may resolve fragment links
       // against its parent's URL. Keep portable previews entirely in-page.
@@ -372,7 +372,28 @@ $('#reset-habits').addEventListener('click', () => {
 });
 loadHabits();
 
-const VIEW_NAMES = { check: 'Safety check', passwords: 'Password maker', playbook: 'Safety playbook' };
+
+const academyCompleted = new Set();
+$('.academy-quiz').forEach(quiz => {
+  quiz.querySelectorAll('.academy-answer').forEach(button => button.addEventListener('click', () => {
+    const correct = button.dataset.correct === 'true';
+    quiz.querySelectorAll('.academy-answer').forEach(answer => {
+      answer.classList.toggle('selected', answer === button);
+      answer.setAttribute('aria-pressed', String(answer === button));
+    });
+    const feedback = quiz.querySelector('.academy-feedback');
+    feedback.textContent = correct
+      ? 'Correct. That is the safer next step.'
+      : 'Not quite. Pause and use a trusted, official channel instead.';
+    feedback.classList.toggle('is-correct', correct);
+    feedback.classList.toggle('is-incorrect', !correct);
+    if (correct) academyCompleted.add(quiz.dataset.quiz);
+    else academyCompleted.delete(quiz.dataset.quiz);
+    $('#academy-progress').textContent = academyCompleted.size + ' of 4 complete';
+  }));
+});
+
+const VIEW_NAMES = { check: 'Safety check', passwords: 'Password maker', playbook: 'Safety playbook', academy: 'Safety academy' };
 function route(initial = false, requestedView) {
   let view = requestedView ?? location.hash.replace('#', '');
   if (view === 'main-content') { $('#main-content').focus(); return; }
