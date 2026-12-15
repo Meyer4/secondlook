@@ -6,7 +6,7 @@
 
 ![SecondLook’s private message checker and everyday safety toolkit](docs/secondlook.png)
 
-A privacy-first web app that helps people take a second look at suspicious messages and links, generate unique passwords, and find practical incident-response steps.
+A privacy-first web app that helps people take a second look at suspicious messages and links, generate unique passwords, practise everyday safety decisions in the offline Safety Academy, and find practical incident-response steps.
 
 **No account. No paid API. No backend. No submitted-message uploads.**
 
@@ -43,7 +43,7 @@ The distributable Android preview is non-debuggable and uses a separate preview 
 | Message check | Looks for common pressure tactics, requests for secrets, advance fees, unusual payment demands, remote-access requests, mistaken mobile-money transfers, and other defined patterns. |
 | Link check | Uses the browser’s URL parser to show the exact hostname. Checks for user-info tricks, HTTP, numeric hosts, internationalised domains, known shorteners, selected brand wording, installer-like paths, and possible redirect parameters. **Never visits a submitted URL.** |
 | Password maker | Generates 12–40-character passwords in the UI using `crypto.getRandomValues`, unbiased selection, and optional character groups. The library supports lengths up to 64. No weak-random fallback. |
-| Safety playbook | Incident-specific guidance for a clicked link, a payment, a shared password or code, installed software, or impersonation. Includes a locally saved, non-sensitive checklist. |
+| Safety Academy | Four short offline lessons with interactive knowledge checks. Quiz progress stays in page memory and is not saved. |\n| Safety playbook | Incident-specific guidance for a clicked link, a payment, a shared password or code, installed software, or impersonation. Includes a locally saved, non-sensitive checklist. |
 | Private sharing | Copies an explanatory summary without the original message, full URLs, or quoted evidence. Hostnames and descriptions may still be included. |
 | Offline support | A scoped service worker caches the hosted app after a successful first load. All core tools then work offline. |
 
