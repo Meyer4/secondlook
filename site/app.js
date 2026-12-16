@@ -390,7 +390,7 @@ loadHabits();
 
 
 const academyCompleted = new Set();
-$('.academy-quiz').forEach(quiz => {
+$$('.academy-quiz').forEach(quiz => {
   quiz.querySelectorAll('.academy-answer').forEach(button => button.addEventListener('click', () => {
     const correct = button.dataset.correct === 'true';
     quiz.querySelectorAll('.academy-answer').forEach(answer => {
