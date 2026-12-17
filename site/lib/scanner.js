@@ -118,7 +118,7 @@ export function getVerdict(signals, kind = 'message') {
 
   if (level === 'high') return {
     level, label: 'High-risk message indicators', title: 'Pause before responding.',
-    description: 'This message contains patterns commonly used to pressure people or obtain money, account access, or sensitive information' + (lead ? ', including ' + lead : '') + '. That does not prove who sent it or that it is a scam. Verify the sender independently before acting.',
+    description: 'This message contains patterns commonly used to pressure people or obtain money, account access, or sensitive information' + (lead ? ', including ' + lead : '') + '. This is not proof of a scam or of who sent it. Verify the sender independently before acting.',
   };
   if (level === 'caution') return {
     level, label: 'Message needs a closer look', title: 'Check the request and the sender.',
@@ -126,7 +126,7 @@ export function getVerdict(signals, kind = 'message') {
   };
   return {
     level, label: 'No common message warning signs found', title: 'Nothing obvious was flagged in the wording.',
-    description: 'This message did not match the English-language warning patterns in this local check. It does not verify the sender or mean the message is safe; unexpected requests should still be confirmed independently.',
+    description: 'This message did not match the English-language warning patterns in this local check. That does not mean the message is safe or verify the sender; unexpected requests should still be confirmed independently.',
   };
 }
 
