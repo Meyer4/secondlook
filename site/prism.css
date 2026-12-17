@@ -11,7 +11,7 @@ body{background:var(--paper);color:var(--ink)}#ambient-canvas{position:fixed;ins
 @media(max-width:365px){.intro-art{width:118px;right:-2px;top:44px;opacity:.5}.breadcrumb{font-size:10px}.help-button{font-size:9px;gap:4px;padding:7px}.help-button i{width:13px;height:13px}.topbar-actions{gap:6px}.topbar{padding-left:14px;padding-right:14px}}
 @media(prefers-reduced-motion:reduce){.brand-mark,.daily-card,.incident-card,.primary-button{transition:none!important;transform:none!important}}
 
-/* Keep the inactive navigation labels legible when the light-theme sidebar uses a gradient. */
-.sidebar{background-color:#182848;background-image:none}
-.sidebar .nav-item{color:#dbe5fa}
+/* Ensure navigation contrast is measurable in both themes and on mobile. */
+.sidebar .nav-item:not(.active){background-color:#182848;color:#dbe5fa}
+.sidebar .nav-item:not(.active):hover{background-color:#344466;color:#f2f5ff}
 .sidebar .nav-item.active{color:#222c55}
