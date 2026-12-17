@@ -96,7 +96,7 @@ export function getVerdict(signals, kind = 'message') {
   const high = signals.some(signal => signal.severity === 'high');
   const mediumCount = signals.filter(signal => signal.severity === 'medium').length;
   const level = high || mediumCount >= 3 ? 'high' : signals.length ? 'caution' : 'unknown';
-  const findings = [...new Set(signals.map(signal => signal.title.toLowerCase()))];
+  const findings = [...new Set(signals.map(signal => signal.title?.toLowerCase()).filter(Boolean))];
   const lead = findings.length
     ? findings.slice(0, 2).join(' and ')
     : '';
@@ -196,7 +196,7 @@ export function inspectLink(raw) {
       } catch { /* Non-URL parameter values are ignored. */ }
     }
   }
-  return { kind: 'link', input, hostname, protocol: url.protocol, pathname: url.pathname, assumedScheme, signals, ...getVerdict(signals, 'message') };
+  return { kind: 'link', input, hostname, protocol: url.protocol, pathname: url.pathname, assumedScheme, signals, ...getVerdict(signals, 'link') };
 }
 
 export function extractLinks(text) {
@@ -271,7 +271,7 @@ export function suggestedActions(result) {
       'If you need the service, open its official app or type its known address yourself instead of using this link.',
     ];
     if (/shortener|possible-redirect/.test(ids)) return [
-      'The final destination is not confirmed by this offline check. Ask the sender for the full destination address.',
+      'The final destination is not confirmed by this offline check. Ask for the full destination address through a separate trusted channel.',
       'Do not enter personal or payment information after following an unexpected redirect.',
       'Reach the intended organisation through its official app or a saved bookmark.',
     ];
