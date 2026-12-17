@@ -10,3 +10,8 @@ body{background:var(--paper);color:var(--ink)}#ambient-canvas{position:fixed;ins
 @media(max-width:650px){.appearance-button{width:33px;min-height:33px;justify-content:center;padding:5px}.appearance-button .control-label{display:none}.topbar-actions{gap:7px}.appearance-controls{gap:5px}.topbar{padding-left:18px;padding-right:18px}.intro-art{display:block;position:absolute;width:142px;height:111px;right:-8px;top:35px;opacity:.7}.intro-copy{z-index:2}.scene-caption{display:none}.hero-trust{position:relative;z-index:2}.daily-card:hover,.incident-card:hover{transform:none}.primary-button{min-height:48px}}
 @media(max-width:365px){.intro-art{width:118px;right:-2px;top:44px;opacity:.5}.breadcrumb{font-size:10px}.help-button{font-size:9px;gap:4px;padding:7px}.help-button i{width:13px;height:13px}.topbar-actions{gap:6px}.topbar{padding-left:14px;padding-right:14px}}
 @media(prefers-reduced-motion:reduce){.brand-mark,.daily-card,.incident-card,.primary-button{transition:none!important;transform:none!important}}
+
+/* Keep the inactive navigation labels legible when the light-theme sidebar uses a gradient. */
+.sidebar{background-color:#182848;background-image:none}
+.sidebar .nav-item{color:#dbe5fa}
+.sidebar .nav-item.active{color:#222c55}
