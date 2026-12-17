@@ -92,24 +92,41 @@ function isNegatedAdvice(text, index) {
   return /\b(?:never|do\s+not|don['’]t|should\s+not|shouldn['’]t|will\s+not|won['’]t|avoid)\b[^,;.!?\n]{0,65}$/i.test(before);
 }
 
-export function getVerdict(signals) {
+export function getVerdict(signals, kind = 'message') {
   const high = signals.some(signal => signal.severity === 'high');
   const mediumCount = signals.filter(signal => signal.severity === 'medium').length;
-  if (high || mediumCount >= 3) {
+  const level = high || mediumCount >= 3 ? 'high' : signals.length ? 'caution' : 'unknown';
+  const findings = [...new Set(signals.map(signal => signal.title.toLowerCase()))];
+  const lead = findings.length
+    ? findings.slice(0, 2).join(' and ')
+    : '';
+
+  if (kind === 'link') {
+    if (level === 'high') return {
+      level, label: 'High-risk link indicators', title: 'Do not trust this address yet.',
+      description: 'This URL has structural indicators that can expose you to risk' + (lead ? ', including ' + lead : '') + '. The destination has not been visited, so this is a warning based on its address—not confirmation that the site is malicious.',
+    };
+    if (level === 'caution') return {
+      level, label: 'Link needs verification', title: 'Check the destination before opening it.',
+      description: 'The URL has features worth checking' + (lead ? ': ' + lead : '') + '. A link can have these features and still be legitimate. Confirm the exact hostname through the organisation’s official app or a trusted source.',
+    };
     return {
-      level: 'high', label: 'Strong warning signs', title: 'Pause before you act.',
-      description: 'These patterns deserve caution. Do not click, pay, or share details until you have independently verified the request. This is not proof of a scam.',
+      level, label: 'No URL warning patterns found', title: 'No obvious address issue detected.',
+      description: 'The URL structure did not match the warning patterns in this offline check. The page was not opened and its content or reputation was not checked, so this does not mean the link is safe.',
     };
   }
-  if (signals.length) {
-    return {
-      level: 'caution', label: 'Worth a closer look', title: 'Check a little further.',
-      description: 'Some details need a second look. They can also appear in legitimate messages or links, so verify the context using a trusted channel.',
-    };
-  }
+
+  if (level === 'high') return {
+    level, label: 'High-risk message indicators', title: 'Pause before responding.',
+    description: 'This message contains patterns commonly used to pressure people or obtain money, account access, or sensitive information' + (lead ? ', including ' + lead : '') + '. That does not prove who sent it or that it is a scam. Verify the sender independently before acting.',
+  };
+  if (level === 'caution') return {
+    level, label: 'Message needs a closer look', title: 'Check the request and the sender.',
+    description: 'Some wording deserves context' + (lead ? ': ' + lead : '') + '. Legitimate messages can use similar language, so consider who sent it, what they are asking you to do, and whether the request is expected.',
+  };
   return {
-    level: 'unknown', label: 'No common warning signs found', title: 'Context still matters.',
-    description: 'This check did not find the patterns it knows. That does not mean the message or link is safe. Verify unexpected requests before acting.',
+    level, label: 'No common message warning signs found', title: 'Nothing obvious was flagged in the wording.',
+    description: 'This message did not match the English-language warning patterns in this local check. It does not verify the sender or mean the message is safe; unexpected requests should still be confirmed independently.',
   };
 }
 
@@ -128,7 +145,7 @@ export function inspectLink(raw) {
 
   if (!['http:', 'https:'].includes(url.protocol)) {
     signals.push(makeSignal('non-web-scheme', 'high', 'This is not a normal web link', 'This address uses ' + url.protocol + ' rather than HTTP or HTTPS. It may run an instruction or open another application. SecondLook will not open it.', url.protocol));
-    return { kind: 'link', input, hostname: url.hostname || 'No website hostname', protocol: url.protocol, pathname: '', assumedScheme, signals, ...getVerdict(signals) };
+    return { kind: 'link', input, hostname: url.hostname || 'No website hostname', protocol: url.protocol, pathname: '', assumedScheme, signals, ...getVerdict(signals, 'link') };
   }
   if (!url.hostname) throw new Error('The link needs a website hostname, such as example.com.');
   const hostname = url.hostname.toLowerCase().replace(/\.$/, '');
@@ -179,7 +196,7 @@ export function inspectLink(raw) {
       } catch { /* Non-URL parameter values are ignored. */ }
     }
   }
-  return { kind: 'link', input, hostname, protocol: url.protocol, pathname: url.pathname, assumedScheme, signals, ...getVerdict(signals) };
+  return { kind: 'link', input, hostname, protocol: url.protocol, pathname: url.pathname, assumedScheme, signals, ...getVerdict(signals, 'message') };
 }
 
 export function extractLinks(text) {
@@ -247,6 +264,28 @@ export function scanMessage(raw) {
 
 export function suggestedActions(result) {
   const ids = result.signals.map(signal => signal.id).join(' ');
+  if (result.kind === 'link') {
+    if (/userinfo|brand-|international-domain/.test(ids)) return [
+      'Do not enter a password, payment details, or verification code on this page.',
+      'Compare the exact hostname with the organisation’s official website or app; do not rely on brand words elsewhere in the URL.',
+      'If you need the service, open its official app or type its known address yourself instead of using this link.',
+    ];
+    if (/shortener|possible-redirect/.test(ids)) return [
+      'The final destination is not confirmed by this offline check. Ask the sender for the full destination address.',
+      'Do not enter personal or payment information after following an unexpected redirect.',
+      'Reach the intended organisation through its official app or a saved bookmark.',
+    ];
+    if (/download|non-web-scheme/.test(ids)) return [
+      'Do not open this address or install a file from it unless you independently trust the source.',
+      'Find the software or service through its verified official website.',
+      'If this link arrived unexpectedly, confirm with the sender through a separate trusted channel.',
+    ];
+    return [
+      'Check the hostname character by character against the organisation’s known official address.',
+      'Do not enter passwords, payment details, or one-time codes if the link was unexpected.',
+      'If you are unsure, open the service through its official app or a saved bookmark instead.',
+    ];
+  }
   if (/mistaken-deposit/.test(ids)) return [
     'Check your real balance inside your banking or mobile-money app. A text or screenshot is not proof of a payment.',
     'Contact the provider through its official app or a number you already trust. Let the provider handle any reversal.',
