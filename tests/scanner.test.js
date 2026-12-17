@@ -193,3 +193,29 @@ test('IPv6 brackets and balanced URL parentheses survive extraction', () => {
   assert.deepEqual(extractLinks('See (https://example.com/path).'), ['https://example.com/path']);
   assert.deepEqual(extractLinks('See https://example.com/wiki/Test_(example).'), ['https://example.com/wiki/Test_(example)']);
 });
+
+test('message and link checks use distinct, input-specific verdicts', () => {
+  const message = scanMessage('Please send me your OTP immediately.');
+  const link = inspectLink('https://paypal.com@verify-wallet.example/login');
+  assert.notEqual(message.title, link.title);
+  assert.match(message.description, /message contains patterns/i);
+  assert.match(link.description, /URL has structural indicators/i);
+  assert.match(message.label, /message/i);
+  assert.match(link.label, /link/i);
+});
+
+test('ordinary message and ordinary link explain different limits', () => {
+  const message = scanMessage('See you at the library after class.');
+  const link = inspectLink('https://example.org/about');
+  assert.match(message.description, /English-language warning patterns/i);
+  assert.match(link.description, /URL structure/i);
+  assert.notEqual(message.description, link.description);
+});
+
+test('link recommendations are URL-specific rather than message replies', () => {
+  const link = inspectLink('https://bit.ly/example');
+  const actions = suggestedActions(link).join(' ');
+  assert.match(actions, /final destination/i);
+  assert.match(actions, /full destination address/i);
+  assert.doesNotMatch(actions, /message|sender/i);
+});
