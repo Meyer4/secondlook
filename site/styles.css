@@ -47,3 +47,6 @@
 
 /* Mobile navigation: prevent intrinsic label widths from expanding the viewport. */
 @media(max-width:650px){.main-nav{width:100%;min-width:0}.nav-item{flex:1 1 0;min-width:0;overflow:hidden}.nav-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+/* Narrow-screen navigation: allow labels to shrink within their flex items. */
+@media(max-width:650px){.main-nav{width:100%;min-width:0}.nav-item{flex:1 1 0;min-width:0;overflow:hidden}.nav-item>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
